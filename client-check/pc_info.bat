@@ -1,10 +1,17 @@
 @echo off
-chcp 65001
+chcp 65001 >nul
 setlocal enabledelayedexpansion
 
 set "REPORT=%~dp0pc_report.txt"
 set "APPS_LIST=%TEMP%\apps_list.txt"
 
+call :main
+echo.
+echo Готово. Нажмите любую клавишу...
+pause >nul
+exit /b
+
+:main
 >"%REPORT%" echo «Диагностика компьютера»
 >>"%REPORT%" echo.
 
@@ -82,21 +89,11 @@ powershell -NoProfile -Command "Get-Content '%APPS_LIST%' | Sort-Object -Unique 
 
 call :log "«Проверка базового набора ПО»"
 
-call :check_present "Офисный пакет" "Office LibreOffice OpenOffice МойОфис" ^
-    "Не обнаружен офисный пакет. Рекомендуется установить Microsoft Office, LibreOffice или МойОфис." ^
-    "Офисный пакет:"
-call :check_present "Браузер" "Chrome Firefox Edge Яндекс" ^
-    "Не обнаружен браузер. Рекомендуется установить Google Chrome или Firefox." ^
-    "Браузер:"
-call :check_present "Программа для чтения PDF" "Acrobat Foxit SumatraPDF" ^
-    "Не обнаружена программа для чтения PDF. Рекомендуется установить Adobe Acrobat Reader или Foxit Reader." ^
-    "PDF:"
-call :check_present "Архиватор" "7-Zip WinRAR WinZip" ^
-    "Не обнаружен архиватор. Для работы с вложениями в почте рекомендуется установить 7-Zip или WinRAR." ^
-    "Архиватор:"
-call :check_present "Антивирус" "Defender Kaspersky ESET Dr.Web" ^
-    "Не обнаружен антивирус. Рекомендуется установить корпоративный антивирус (Kaspersky, ESET, Dr.Web)." ^
-    "Антивирус:"
+call :check_present "Офисный пакет" "Office LibreOffice OpenOffice МойОфис"
+call :check_present "Браузер" "Chrome Firefox Edge Яндекс"
+call :check_present "Программа для чтения PDF" "Acrobat Foxit SumatraPDF"
+call :check_present "Архиватор" "7-Zip WinRAR WinZip"
+call :check_present "Антивирус" "Defender Kaspersky ESET Dr.Web"
 >>"%REPORT%" echo.
 
 call :log "«Проверка излишнего ПО»"
@@ -113,14 +110,13 @@ call :check_excess "Развлечения и оформление" "Wallpaper E
 >>"%REPORT%" echo.
 
 call :log "Отчёт сохранён: %REPORT%"
-pause
 exit /b
 
 :log
 set "msg=%~1"
 if not defined msg (
-    echo(
-    >>"%REPORT%" echo(
+    echo.
+    >>"%REPORT%" echo.
 ) else (
     echo %msg%
     >>"%REPORT%" echo %msg%
@@ -131,8 +127,6 @@ exit /b
 setlocal enabledelayedexpansion
 set "cat=%~1"
 set "keywords=%~2"
-set "recommend=%~3"
-set "label=%~4"
 set "found="
 for %%K in (%keywords%) do (
     for /f "usebackq delims=" %%L in (`findstr /i /c:"%%K" "%APPS_LIST%" 2^>nul`) do (
@@ -140,10 +134,22 @@ for %%K in (%keywords%) do (
     )
 )
 if defined found (
-    call :log "  [OK] !label! !found!"
+    call :log "  [OK] !cat!: !found!"
 ) else (
-    call :log "  [!cat!] !recommend!"
+    call :rec_missing "!cat!"
 )
+endlocal
+exit /b
+
+:rec_missing
+setlocal
+set "cat=%~1"
+if /i "!cat!"=="Офисный пакет" set "rec=Не обнаружен офисный пакет. Рекомендуется установить Microsoft Office, LibreOffice или МойОфис."
+if /i "!cat!"=="Браузер" set "rec=Не обнаружен браузер. Рекомендуется установить Google Chrome или Firefox."
+if /i "!cat!"=="Программа для чтения PDF" set "rec=Не обнаружена программа для чтения PDF. Рекомендуется установить Adobe Acrobat Reader или Foxit Reader."
+if /i "!cat!"=="Архиватор" set "rec=Не обнаружен архиватор. Для работы с вложениями в почте рекомендуется установить 7-Zip или WinRAR."
+if /i "!cat!"=="Антивирус" set "rec=Не обнаружен антивирус. Рекомендуется установить корпоративный антивирус (Kaspersky, ESET, Dr.Web)."
+call :log "  [!cat!] !rec!"
 endlocal
 exit /b
 
@@ -162,4 +168,3 @@ for %%K in (%keywords%) do (
 if not defined any call :log "    ничего не найдено — проверка выполнена."
 endlocal
 exit /b
-pause
