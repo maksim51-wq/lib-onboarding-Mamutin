@@ -6,7 +6,6 @@ set "REPORT=%~dp0pc_report.txt"
 set "APPS_LIST=%TEMP%\apps_list.txt"
 
 echo Старт скрипта...
-pause
 
 echo Шаг 1: инициализация отчёта
 >"%REPORT%" echo «Диагностика компьютера»
@@ -181,3 +180,4 @@ for %%K in (%keywords%) do (
 if not defined any call :log "    ничего не найдено — проверка выполнена."
 endlocal
 exit /b
+pause
