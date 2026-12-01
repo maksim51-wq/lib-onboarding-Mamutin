@@ -164,3 +164,4 @@ for %%K in (%keywords%) do (
 if not defined any call :log "    ничего не найдено — проверка выполнена."
 endlocal
 exit /b
+pause
