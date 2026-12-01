@@ -5,17 +5,16 @@ setlocal enabledelayedexpansion
 set "REPORT=%~dp0pc_report.txt"
 set "APPS_LIST=%TEMP%\apps_list.txt"
 
-call :main
-echo.
-echo Готово. Нажмите любую клавишу...
-pause >nul
-exit /b
+echo Старт скрипта...
+pause
 
-:main
+echo Шаг 1: инициализация отчёта
 >"%REPORT%" echo «Диагностика компьютера»
 >>"%REPORT%" echo.
-
 call :log "«Операционная система»"
+pause
+
+echo Шаг 2: ОС
 set "os_caption="
 set "os_version="
 for /f "tokens=1,2 delims==" %%A in ('wmic os get Caption,Version /format:list 2^>nul ^| findstr "="') do (
@@ -28,8 +27,9 @@ if not defined os_caption (
     call :log "  !os_caption! (версия !os_version!)"
 )
 >>"%REPORT%" echo.
+pause
 
-call :log "«Процессор»"
+echo Шаг 3: процессор
 set "cpu_name="
 for /f "tokens=1,2 delims==" %%A in ('wmic cpu get name /format:list 2^>nul ^| findstr "="') do (
     if /i "%%A"=="Name" set "cpu_name=%%B"
@@ -40,8 +40,9 @@ if not defined cpu_name (
     call :log "  !cpu_name!"
 )
 >>"%REPORT%" echo.
+pause
 
-call :log "«Оперативная память»"
+echo Шаг 4: память
 set "total_mem="
 set "free_mem="
 for /f "tokens=1,2 delims==" %%A in ('wmic OS get TotalVisibleMemorySize /format:list 2^>nul ^| findstr "="') do (
@@ -57,8 +58,9 @@ if not defined total_mem (
     call :log "  Свободно памяти: !free_mem! ГБ"
 )
 >>"%REPORT%" echo.
+pause
 
-call :log "«Диск C»"
+echo Шаг 5: диск C
 set "total_disk="
 set "free_disk="
 for /f %%A in ('powershell -NoProfile -Command "[math]::Floor((Get-PSDrive C).Used/1GB)" 2^>nul') do set "total_disk=%%A"
@@ -70,7 +72,9 @@ if not defined total_disk (
     call :log "  Свободно: !free_disk! ГБ"
 )
 >>"%REPORT%" echo.
+pause
 
+echo Шаг 6: список программ
 call :log "«Установленные программы»"
 call :log "Идёт поиск программ, это может занять несколько минут..."
 
@@ -86,7 +90,9 @@ sort "%APPS_LIST%" /O "%APPS_LIST%" >nul
 powershell -NoProfile -Command "Get-Content '%APPS_LIST%' | Sort-Object -Unique | Set-Content '%APPS_LIST%'"
 >>"%REPORT%" type "%APPS_LIST%"
 >>"%REPORT%" echo.
+pause
 
+echo Шаг 7: проверка базового ПО
 call :log "«Проверка базового набора ПО»"
 
 call :check_present "Офисный пакет" "Office LibreOffice OpenOffice МойОфис"
@@ -95,14 +101,18 @@ call :check_present "Программа для чтения PDF" "Acrobat Foxit 
 call :check_present "Архиватор" "7-Zip WinRAR WinZip"
 call :check_present "Антивирус" "Defender Kaspersky ESET Dr.Web"
 >>"%REPORT%" echo.
+pause
 
+echo Шаг 8: проверка излишнего ПО
 call :log "«Проверка излишнего ПО»"
 
 call :check_excess "Игровое ПО и игровые платформы" "Steam Epic Games GOG Origin Ubisoft Connect Battle.net Riot game gaming"
 call :check_excess "Торрент-клиенты и файлообменники" "torrent uTorrent BitTorrent qBittorrent Vuze"
 call :check_excess "Мессенджеры личного общения" "Discord Telegram WhatsApp Viber Skype"
 call :check_excess "Развлечения и оформление" "Wallpaper Engine OBS Soundpad VLC MediaPlayer"
+pause
 
+echo Шаг 9: финальные оговорки
 >>"%REPORT%" echo.
 >>"%REPORT%" echo ВАЖНО: вывод скрипта является рекомендацией к проверке, а не указанием к удалению.
 >>"%REPORT%" echo Часть программ может быть установлена по согласованию с руководством или использоваться для специфических задач.
@@ -110,6 +120,9 @@ call :check_excess "Развлечения и оформление" "Wallpaper E
 >>"%REPORT%" echo.
 
 call :log "Отчёт сохранён: %REPORT%"
+echo.
+echo Скрипт завершён. Нажмите любую клавишу...
+pause >nul
 exit /b
 
 :log
